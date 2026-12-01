@@ -22,4 +22,13 @@ module.exports = {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },
+  // Week 12: login tokens (read by src/security/token.js)
+  jwt: {
+    secret: process.env.JWT_SECRET,
+    expiresIn: process.env.JWT_EXPIRES_IN || '1h',
+  },
+  // Cost factor for bcrypt (read by src/security/password.js): 10 means 2^10 rounds.
+  bcryptRounds: 10,
+  // Origins the browser may call from (used by CORS in Milestone 4).
+  corsOrigins: process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean),
 };
