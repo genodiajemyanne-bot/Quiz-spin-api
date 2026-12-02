@@ -17,6 +17,11 @@ function findAll() {
   return User.findAll({ order: [['user_id', 'ASC']] });
 }
 
+// One page of accounts plus the total count, for GET /users.
+function findPage({ limit, offset, sort, order }) {
+  return User.findAndCountAll({ limit, offset, order: [[sort, order.toUpperCase()]] });
+}
+
 function create(data) {
   return User.create(data);
 }
@@ -25,4 +30,4 @@ function update(user, changes) {
   return user.update(changes);
 }
 
-module.exports = { findBySchoolId, findForLogin, findById, findAll, create, update };
+module.exports = { findBySchoolId, findForLogin, findById, findAll, findPage, create, update };
