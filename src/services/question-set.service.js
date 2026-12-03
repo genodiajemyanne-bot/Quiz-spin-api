@@ -1,5 +1,6 @@
 // The rules for question sets: who may do what. Never touches req or res.
 const questionSetRepository = require('../repositories/question-set.repository');
+const { toOffset } = require('../utils/paginate');
 const { notFound, forbidden } = require('../errors/app-error');
 
 async function findOrFail(id) {
@@ -14,9 +15,15 @@ function isOwner(questionSet, user) {
   return questionSet.host_id === user.user_id;
 }
 
-// Rule: a host sees only their own question sets.
-function list(user) {
-  return questionSetRepository.findAllByHost(user.user_id);
+// Rule: a host sees only their own question sets, one page at a time.
+async function list(user, { page = 1, limit = 10, sort = 'question_set_id', order = 'asc', q } = {}) {
+  const { rows, count } = await questionSetRepository.findPageByHost(user.user_id, {
+    ...toOffset({ page, limit }),
+    sort,
+    order,
+    q,
+  });
+  return { rows, count };
 }
 
 // Rule: a question set can be read only by the host who made it.

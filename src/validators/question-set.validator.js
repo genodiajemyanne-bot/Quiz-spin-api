@@ -1,5 +1,6 @@
 // What a well-formed question-set request looks like. Never asks the database.
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
 
 const idParam = param('id')
   .isInt({ min: 1 }).withMessage('id must be a positive whole number')
@@ -35,4 +36,17 @@ const updateRules = [
   }),
 ];
 
-module.exports = { idParam, createRules, updateRules };
+// ?page, ?limit, ?sort, ?order and the search word ?q for the list.
+// sort may only name one of these columns, never anything else.
+const listRules = [
+  ...pageRules,
+  ...sortRules(['question_set_id', 'title', 'created_at']),
+  query('q')
+    .optional()
+    .isString().withMessage('q must be text')
+    .bail()
+    .trim()
+    .isLength({ max: 100 }).withMessage('q must be at most 100 characters long'),
+];
+
+module.exports = { idParam, createRules, updateRules, listRules };

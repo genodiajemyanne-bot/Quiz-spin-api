@@ -1,6 +1,7 @@
 // Reads the request, calls one service function, picks the status. No rules here.
 const { matchedData } = require('express-validator');
 const questionSetService = require('../services/question-set.service');
+const { envelope } = require('../utils/paginate');
 
 function toJson(questionSet) {
   return {
@@ -8,13 +9,17 @@ function toJson(questionSet) {
     title: questionSet.title,
     description: questionSet.description,
     host_id: questionSet.host_id,
+    cover_path: questionSet.cover_path,
     created_at: questionSet.created_at,
   };
 }
 
+// Answers { data: [...], meta: { page, limit, total, pages } }. An empty list is still 200.
 async function list(req, res) {
-  const questionSets = await questionSetService.list(req.user);
-  res.status(200).json(questionSets.map(toJson));
+  const query = matchedData(req, { locations: ['query'] });
+  const { rows, count } = await questionSetService.list(req.user, query);
+  const { page = 1, limit = 10 } = query;
+  res.status(200).json(envelope(rows.map(toJson), count, { page, limit }));
 }
 
 async function get(req, res) {
