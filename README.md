@@ -17,6 +17,7 @@ This is my own build of my group's game concept. Every commit in this repository
 | Database | PostgreSQL 16 or newer |
 | ORM and migrations | Sequelize 6 with sequelize-cli |
 | Validation and logging | express-validator, morgan |
+| Passwords and login tokens | bcryptjs, jsonwebtoken |
 | API testing | Postman |
 
 ## Setup
@@ -27,7 +28,7 @@ cd Quiz-spin-api
 npm install
 ```
 
-Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`.
+Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD` and your own random text in `JWT_SECRET`.
 
 ```
 npm run db:create     (first time only)
@@ -45,10 +46,13 @@ npm run dev
 | PORT | 3001 | Port the API listens on (the library assigns the final port at deployment) |
 | DB_HOST | 127.0.0.1 | PostgreSQL host |
 | DB_PORT | 5432 | PostgreSQL port |
-| DB_NAME | your_game_slug | Database name: your game slug, with underscores |
+| DB_NAME | Quiz_spin | Database name |
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| JWT_SECRET | (64 random hex characters) | Secret that signs login tokens. Never commit this. |
+| JWT_EXPIRES_IN | 1h | How long a login token lasts |
+| CORS_ORIGINS | http://localhost:5173 | Websites allowed to call the API from a browser, separated by commas |
 
 ## Endpoints
 
@@ -62,9 +66,19 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
 
-### Module 1: question sets (Week 11)
+### Accounts and login (Week 12)
 
-Until login is built in Week 12, a caller says who they are with the `X-Demo-User` header, which holds the school ID of a seeded account. This is not security.
+A caller logs in with `POST /auth/login`, then sends the token it gets back as `Authorization: Bearer <token>` on every request that needs an account. A token lasts one hour. Anyone who registers is a PLAYER; only an admin can change a role.
+
+| Method | Path | Purpose | Who may call it | Success |
+|---|---|---|---|---|
+| POST | /auth/register | Create an account (always a PLAYER) | Anyone | 201 |
+| POST | /auth/login | Log in with school ID and password. Answers `{ token, expires_in, user }` | Anyone | 200 |
+| GET | /auth/me | Read my own account | Any logged-in account | 200 |
+| GET | /users | List accounts, with `?page`, `?limit`, `?sort`, `?order` | An admin | 200 |
+| PATCH | /users/{id}/role | Change an account's role (PLAYER, HOST or ADMIN). Not your own. | An admin | 200 |
+
+### Module 1: question sets (Week 11)
 
 | Method | Path | Purpose | Who may call it | Success |
 |---|---|---|---|---|
@@ -83,7 +97,7 @@ A game is found by its six-digit join code, never by its id.
 | POST | /sessions | Start a game. The server makes the code. | The owner of the question set, or an admin | 201 |
 | GET | /sessions/{code} | Read one game | Anyone | 200 |
 | PATCH | /sessions/{code} | Change the status (waiting to active to completed) | The host of that game, or an admin | 200 |
-| POST | /sessions/{code}/players | Join a game, or rejoin it | Any known account | 201 (new seat), 200 (rejoin) |
+| POST | /sessions/{code}/players | Join a game, or rejoin it | Any logged-in account | 201 (new seat), 200 (rejoin) |
 | GET | /sessions/{code}/players | List nicknames and scores | Anyone | 200 |
 
 ### Error format
@@ -97,19 +111,19 @@ Every failure answers in one shape:
 | Status | When |
 |---|---|
 | 400 | The request is malformed or breaks a validation rule |
-| 401 | No account was named in the request |
+| 401 | No valid token was sent, or the school ID or password is wrong |
 | 403 | The account may not do this |
 | 404 | The row named in the URL does not exist |
-| 409 | The request clashes with the current state, for example a taken nickname |
+| 409 | The request clashes with the current state, for example a taken nickname or school ID |
 
 ## Testing with Postman
 
-The collection is in `postman/QuizSpin-API-Week11.postman_collection.json`.
+The collection is in `postman/QuizSpin-API-Week12.postman_collection.json`.
 
 1. Run `npm run db:reset`, then `npm run dev`.
 2. In Postman, import the collection file.
-3. Open the collection's Variables tab and check that `baseUrl` is `http://localhost:3001/api/v1`. The variables `host`, `otherHost` and `player` hold school IDs from the seed data.
-4. Click the three dots beside the collection, choose Run collection, then Run. Every test passes.
+3. Open the collection's Variables tab and check that `baseUrl` is `http://localhost:3001/api/v1`. The variables `host`, `otherHost`, `player` and `admin` hold school IDs from the seed data, and `password` holds the demo password.
+4. Click the three dots beside the collection, choose Run collection, then Run. The "Log in" folder runs first and saves one token per account. Every test passes.
 
 ## What "completed" means in my game
 
@@ -119,7 +133,7 @@ A player completed the game when they answered every question in the question se
 
 | Table | What it stores |
 |---|---|
-| users | Accounts of hosts and players (school_id, full_name, email, password_hash, role of host or player) |
+| users | Accounts (school_id, full_name, email, password_hash, role of PLAYER, HOST or ADMIN) |
 | question_sets | A quiz made by a host (host_id, title, description) |
 | questions | Multiple-choice questions in a set (question_text, choice_a to choice_d, correct_choice A to D, points) |
 | game_sessions | One play of a question set (join_code, status of waiting, active or completed, started_at, ended_at) |
@@ -136,3 +150,15 @@ A player completed the game when they answered every question in the question se
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Demo accounts
+
+After `npm run db:reset`, these accounts exist. All of them use the password `Demo1234`.
+This is for development only.
+
+| School ID | Role |
+|-----------|------|
+| 2099-0001 | HOST |
+| 2099-0002 to 2099-0006 | PLAYER |
+| 2099-0007 | HOST |
+| 2099-0900 | ADMIN |

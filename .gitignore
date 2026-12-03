@@ -11,3 +11,10 @@ Thumbs.db
 
 # logs
 *.log
+
+# test coverage reports (made by npm run test:coverage)
+coverage/
+
+# uploaded pictures stay on the server, but the empty folders stay in Git
+uploads/*/*
+!uploads/*/.gitkeep
