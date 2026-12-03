@@ -148,3 +148,4 @@ This is for development only.
 | 2099-0001 | HOST |
 | 2099-0002 to 2099-0006 | PLAYER |
 | 2099-0007 | HOST |
+| 2099-0900 | ADMIN |
