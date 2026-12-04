@@ -1,6 +1,6 @@
 // The only file that queries the question_sets table. No decisions here.
 const { Op } = require('sequelize');
-const { QuestionSet } = require('../models');
+const { QuestionSet, Question } = require('../models');
 
 function findAllByHost(hostId) {
   return QuestionSet.findAll({ where: { host_id: hostId }, order: [['question_set_id', 'ASC']] });
@@ -22,8 +22,14 @@ function findPageByHost(hostId, { limit, offset, sort, order, q }) {
   });
 }
 
-function findById(id) {
-  return QuestionSet.findByPk(id); // a row, or null
+// With withQuestions, the set and ALL its questions come back in ONE query (eager loading),
+// not one query per question (the N+1 problem).
+function findById(id, { withQuestions = false } = {}) {
+  if (!withQuestions) return QuestionSet.findByPk(id); // a row, or null
+  return QuestionSet.findByPk(id, {
+    include: [{ model: Question, as: 'questions' }],
+    order: [[{ model: Question, as: 'questions' }, 'question_id', 'ASC']],
+  });
 }
 
 function create(data) {

@@ -49,4 +49,10 @@ const listRules = [
     .isLength({ max: 100 }).withMessage('q must be at most 100 characters long'),
 ];
 
-module.exports = { idParam, createRules, updateRules, listRules };
+// Read one set. ?include=questions loads its questions too.
+const readRules = [
+  idParam,
+  query('include').optional().isIn(['questions']).withMessage('include must be: questions'),
+];
+
+module.exports = { idParam, createRules, updateRules, listRules, readRules };
