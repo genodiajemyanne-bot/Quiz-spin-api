@@ -78,15 +78,22 @@ A caller logs in with `POST /auth/login`, then sends the token it gets back as `
 | GET | /users | List accounts, with `?page`, `?limit`, `?sort`, `?order` | An admin | 200 |
 | PATCH | /users/{id}/role | Change an account's role (PLAYER, HOST or ADMIN). Not your own. | An admin | 200 |
 
-### Module 1: question sets (Week 11)
+### Module 1: question sets (Weeks 11 and 13)
+
+Every list answers `{ "data": [...], "meta": { "page", "limit", "total", "pages" } }`. An empty list is still 200. A question set that was used by a game is frozen: adding, changing or deleting its questions answers 409 `QUESTION_SET_FROZEN`. Uploaded pictures are served from `/uploads/...`.
 
 | Method | Path | Purpose | Who may call it | Success |
 |---|---|---|---|---|
-| GET | /question-sets | List question sets | A host (own sets) or an admin (all sets) | 200 |
-| POST | /question-sets | Create a question set | A host or an admin | 201 |
-| GET | /question-sets/{id} | Read one question set | The owner or an admin | 200 |
-| PATCH | /question-sets/{id} | Change a question set | The owner or an admin | 200 |
-| DELETE | /question-sets/{id} | Delete a question set | The owner or an admin | 204 |
+| GET | /question-sets | List my question sets. Query: `page`, `limit` (1 to 50), `sort` (question_set_id, title, created_at), `order` (asc, desc), `q` (search word for the title). A sort column that is not listed answers 400. | A host | 200 |
+| POST | /question-sets | Create a question set | A host | 201 |
+| GET | /question-sets/{id} | Read one question set. `?include=questions` adds its questions. | The owner | 200 |
+| PATCH | /question-sets/{id} | Change a question set | The owner | 200 |
+| DELETE | /question-sets/{id} | Delete a question set (its questions and cover go too) | The owner | 204 |
+| PUT | /question-sets/{id}/cover | Upload a cover picture: form-data field `cover`, one PNG or JPEG, at most 1 MB | The owner | 200 (400 wrong type, 413 too big) |
+| GET | /question-sets/{id}/questions | List the questions of a set. Query: `page`, `limit` | The owner | 200 |
+| POST | /question-sets/{id}/questions | Add a question: `question_text`, `choice_a`, `choice_b`, optional `choice_c` and `choice_d`, `correct_choice` (A to D), optional `points`. The server sets the position. | The owner | 201 |
+| PATCH | /question-sets/{id}/questions/{questionId} | Change a question. To change the choices, send `choice_a`, `choice_b` and `correct_choice` together. | The owner | 200 |
+| DELETE | /question-sets/{id}/questions/{questionId} | Delete a question. The positions close up. | The owner | 204 |
 
 ### Module 2: sessions and joining (Week 11)
 
@@ -124,6 +131,7 @@ The collection is in `postman/QuizSpin-API-Week12.postman_collection.json`.
 2. In Postman, import the collection file.
 3. Open the collection's Variables tab and check that `baseUrl` is `http://localhost:3001/api/v1`. The variables `host`, `otherHost`, `player` and `admin` hold school IDs from the seed data, and `password` holds the demo password.
 4. Click the three dots beside the collection, choose Run collection, then Run. The "Log in" folder runs first and saves one token per account. Every test passes.
+5. To run it from the terminal instead, start the API, then run `npx newman run postman/QuizSpin-API-Week12.postman_collection.json` from the project folder. The upload tests read the pictures in `postman/fixtures/`, so the command must run from the project folder.
 
 ## What "completed" means in my game
 
