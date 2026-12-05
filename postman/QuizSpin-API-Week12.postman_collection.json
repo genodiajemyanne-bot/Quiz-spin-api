@@ -377,7 +377,7 @@
           "response": []
         },
         {
-          "name": "QB5 Points are not positive",
+          "name": "QB5 Points below 0 are refused",
           "event": [
             {
               "listen": "test",
@@ -410,7 +410,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"question_text\":\"Capital of the Philippines?\",\"choice_a\":\"Cebu\",\"choice_b\":\"Manila\",\"choice_c\":\"Choice C\",\"choice_d\":\"Choice D\",\"correct_choice\":\"B\",\"points\":0}",
+              "raw": "{\"question_text\":\"Capital of the Philippines?\",\"choice_a\":\"Cebu\",\"choice_b\":\"Manila\",\"choice_c\":\"Choice C\",\"choice_d\":\"Choice D\",\"correct_choice\":\"B\",\"points\":-5}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -658,13 +658,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/question-sets/{{bankSetId}}",
+              "raw": "{{baseUrl}}/question-sets/{{bankSetId}}?include=questions",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "question-sets",
                 "{{bankSetId}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "questions"
+                }
               ]
             }
           },
