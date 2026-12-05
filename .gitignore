@@ -18,3 +18,6 @@ coverage/
 # uploaded pictures stay on the server, but the empty folders stay in Git
 uploads/*/*
 !uploads/*/.gitkeep
+
+coverage/
+.check-jest/

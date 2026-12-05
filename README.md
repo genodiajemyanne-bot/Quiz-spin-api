@@ -178,6 +178,22 @@ The collection is in `postman/QuizSpin-API-Week12.postman_collection.json`.
 
 The collection has 98 requests in these folders: Log in, Question bank, Module 2 - Sessions, Play a whole game, the question-set requests, and Accounts. "Play a whole game" plays a full game with two players, from creating the quiz to reading `/results`.
 
+## How to run the tests
+
+The tests use their own database, named like yours with `_test` at the end (for example `Quiz_spin_test`), so your real data is never touched. Jest rebuilds that database from the migrations and the seed data before every run. Stop `npm run dev` first, then:
+
+```
+npm test
+```
+
+To see how much of the code the tests run:
+
+```
+npm run test:coverage
+```
+
+There are 51 tests in 6 files. The unit tests (`tests/unit/`) check the scoring rule and the game rules in `session.service` with fake repositories (`jest.mock`), so they need no database. The HTTP tests (`tests/api/`) use supertest to send real requests through the whole app to the test database: accounts and tokens, question sets, a whole game from joining to the leaderboard, and the Hub contract. The tests cover about 82% of the lines in `src`.
+
 ## What "completed" means in my game
 
 A player completed the game when they answered every question in the question set. Skipped or unanswered questions count as not answered, so that player is not completed. A game is finished when its status is `completed` and `ended_at` is filled in. `GET /results` lists finished games with every player, their score, and whether they completed it.
