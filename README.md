@@ -91,7 +91,7 @@ Every list answers `{ "data": [...], "meta": { "page", "limit", "total", "pages"
 | DELETE | /question-sets/{id} | Delete a question set (its questions and cover go too) | The owner | 204 |
 | PUT | /question-sets/{id}/cover | Upload a cover picture: form-data field `cover`, one PNG or JPEG, at most 1 MB | The owner | 200 (400 wrong type, 413 too big) |
 | GET | /question-sets/{id}/questions | List the questions of a set. Query: `page`, `limit` | The owner | 200 |
-| POST | /question-sets/{id}/questions | Add a question: `question_text`, `choice_a`, `choice_b`, optional `choice_c` and `choice_d`, `correct_choice` (A to D), optional `points`. The server sets the position. | The owner | 201 |
+| POST | /question-sets/{id}/questions | Add a question: `question_text`, `choice_a`, `choice_b`, optional `choice_c` and `choice_d`, `correct_choice` (A to D), optional `points` (0 to 1000). The server sets the position. | The owner | 201 |
 | PATCH | /question-sets/{id}/questions/{questionId} | Change a question. To change the choices, send `choice_a`, `choice_b` and `correct_choice` together. | The owner | 200 |
 | DELETE | /question-sets/{id}/questions/{questionId} | Delete a question. The positions close up. | The owner | 204 |
 
@@ -103,9 +103,48 @@ A game is found by its six-digit join code, never by its id.
 |---|---|---|---|---|
 | POST | /sessions | Start a game. The server makes the code. | The owner of the question set, or an admin | 201 |
 | GET | /sessions/{code} | Read one game | Anyone | 200 |
-| PATCH | /sessions/{code} | Change the status (waiting to active to completed) | The host of that game, or an admin | 200 |
+| PATCH | /sessions/{code} | Change the status (waiting to active to completed). Starting a game needs at least one question (409 `NO_QUESTIONS`). Sending `current_position` instead moves to the next question (see Module 3). Send one of the two, never both. | The host of that game, or an admin | 200 |
 | POST | /sessions/{code}/players | Join a game, or rejoin it | Any logged-in account | 201 (new seat), 200 (rejoin) |
 | GET | /sessions/{code}/players | List nicknames and scores | Anyone | 200 |
+
+### Module 3: playing a game (Week 14)
+
+A game is `waiting` while players join, `active` while questions are played, and `completed` when the host closes it. When the host starts the game, the first question becomes the current question (`current_position` is 1). The host then moves forward one question at a time. A question can be read and answered only while it is the current question.
+
+| Method | Path | Purpose | Who may call it | Success |
+|---|---|---|---|---|
+| PATCH | /sessions/{code} | Body `{ "current_position": 2 }` moves to the next question. It must be exactly the current position plus 1. | The host of that game, or an admin | 200 |
+| GET | /sessions/{code}/question | Read the current question. The correct answer is never sent. | A logged-in account | 200 |
+| POST | /sessions/{code}/answers | Answer the current question: `{ "question_id": 1, "choice": "B" }`. Answers with `is_correct` and `points_awarded`. | A player of that game | 201 |
+| GET | /sessions/{code}/leaderboard | Players ranked by score. Query: `limit` (1 to 50). | Anyone | 200 |
+
+Errors that belong to gameplay:
+
+| Status | Code | When |
+|---|---|---|
+| 409 | NO_QUESTIONS | The host starts a game whose question set is empty |
+| 409 | GAME_NOT_ACTIVE | A question is read or answered when the game is not active |
+| 409 | NOT_CURRENT_QUESTION | The answer is for a question that is not the current one |
+| 409 | ALREADY_ANSWERED | The player already answered this question (one answer per player per question) |
+| 409 | NOT_NEXT_QUESTION | The host tries to skip a question or go back |
+| 409 | NO_MORE_QUESTIONS | The host moves past the last question. The host closes the game instead. |
+| 403 | | The caller has no seat in this game |
+
+#### How the score is worked out
+
+The server decides the time and the score. An answer carries only the question and the choice. The server measures how long the player took from the moment the question started.
+
+```
+time limit = 20 seconds per question
+wrong answer, or later than the time limit  ->  0 points
+correct answer  ->  round( question points x (1 - seconds taken / (2 x 20)) )
+```
+
+A correct answer given at once earns almost all the question's points. A correct answer given at the last second earns half. Example: a 1000-point question answered correctly after 10 seconds earns 750 points.
+
+#### The leaderboard
+
+Players are ranked by score, highest first. Players with the same score share a rank and the next rank is skipped (1, 2, 2, 4). Players with the same score are listed in alphabetical order of nickname. The answer is `{ "data": [ { "rank", "nickname", "score" } ] }`.
 
 ### Error format
 
@@ -129,13 +168,15 @@ The collection is in `postman/QuizSpin-API-Week12.postman_collection.json`.
 
 1. Run `npm run db:reset`, then `npm run dev`.
 2. In Postman, import the collection file.
-3. Open the collection's Variables tab and check that `baseUrl` is `http://localhost:3001/api/v1`. The variables `host`, `otherHost`, `player` and `admin` hold school IDs from the seed data, and `password` holds the demo password.
+3. Open the collection's Variables tab and check that `baseUrl` is `http://localhost:3001/api/v1`. The variables `host`, `otherHost`, `player` and `admin` hold school IDs from the seed data, `password` holds the demo password, and `hubKey` holds the key for `/results` (`dev-hub-key`). The other variables (`code`, `playCode` and so on) are filled in by the tests.
 4. Click the three dots beside the collection, choose Run collection, then Run. The "Log in" folder runs first and saves one token per account. Every test passes.
-5. To run it from the terminal instead, start the API, then run `npx newman run postman/QuizSpin-API-Week12.postman_collection.json` from the project folder. The upload tests read the pictures in `postman/fixtures/`, so the command must run from the project folder.
+5. To run it from the terminal instead, start the API, then run `npx newman run postman/QuizSpin-API-Week12.postman_collection.json --env-var baseUrl=http://localhost:3001/api/v1 --env-var hubKey=dev-hub-key` from the project folder. The upload tests read the pictures in `postman/fixtures/`, so the command must run from the project folder. Run `npm run db:reset` before every full run.
+
+The collection has 98 requests in these folders: Log in, Question bank, Module 2 - Sessions, Play a whole game, the question-set requests, and Accounts. "Play a whole game" plays a full game with two players, from creating the quiz to reading `/results`.
 
 ## What "completed" means in my game
 
-A player completed the game when they answered every question in the question set. A game is finished when its status is `completed` and `ended_at` is filled in.
+A player completed the game when they answered every question in the question set. Skipped or unanswered questions count as not answered, so that player is not completed. A game is finished when its status is `completed` and `ended_at` is filled in. `GET /results` lists finished games with every player, their score, and whether they completed it.
 
 ## Tables
 
@@ -144,7 +185,7 @@ A player completed the game when they answered every question in the question se
 | users | Accounts (school_id, full_name, email, password_hash, role of PLAYER, HOST or ADMIN) |
 | question_sets | A quiz made by a host (host_id, title, description) |
 | questions | Multiple-choice questions in a set (question_text, choice_a to choice_d, correct_choice A to D, points) |
-| game_sessions | One play of a question set (join_code, status of waiting, active or completed, started_at, ended_at) |
+| game_sessions | One play of a question set (join_code, status of waiting, active or completed, current_position, question_started_at, started_at, ended_at) |
 | players | A user's seat in one game (session_id, user_id, nickname, score, joined_at) |
 | answers | One player's answer to one question (player_id, question_id, submitted_choice, is_correct, points_awarded) |
 

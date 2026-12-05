@@ -6,6 +6,11 @@ module.exports = {
     code: 'NICKNAME_TAKEN',
     message: 'That nickname is already used in this game.',
   },
+  uq_one_answer_per_question: {
+    status: 409,
+    code: 'ALREADY_ANSWERED',
+    message: 'You already answered this question.',
+  },
   game_sessions_question_set_id_fkey: {
     status: 409,
     code: 'QUESTION_SET_IN_USE',

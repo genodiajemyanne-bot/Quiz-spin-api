@@ -44,6 +44,21 @@ function positionOf(question, options = {}) {
   });
 }
 
+// How many questions a set has.
+function countBySet(setId, options = {}) {
+  return Question.count({ where: { question_set_id: setId }, ...options });
+}
+
+// The question at place 1, 2, 3... of a set (or null).
+function findAtPosition(setId, position, options = {}) {
+  return Question.findOne({
+    where: { question_set_id: setId },
+    order: [['question_id', 'ASC']],
+    offset: position - 1,
+    ...options,
+  });
+}
+
 module.exports = {
   findPageBySet,
   findInSet,
@@ -53,4 +68,6 @@ module.exports = {
   countGamesUsingSet,
   lockSet,
   positionOf,
+  countBySet,
+  findAtPosition,
 };

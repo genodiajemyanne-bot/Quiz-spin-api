@@ -7,6 +7,7 @@ function toJson(session) {
     code: session.join_code,
     status: session.status,
     question_set_id: session.question_set_id,
+    current_position: session.current_position,
     created_at: session.created_at,
     started_at: session.started_at,
     ended_at: session.ended_at,
@@ -25,10 +26,13 @@ async function get(req, res) {
   res.status(200).json(toJson(session));
 }
 
+// The same route either changes the status or moves to the next question.
 async function changeStatus(req, res) {
   const { code } = matchedData(req, { locations: ['params'] });
-  const { status } = matchedData(req, { locations: ['body'] });
-  const session = await sessionService.changeStatus(code, status, req.user);
+  const { status, current_position } = matchedData(req, { locations: ['body'] });
+  const session = current_position !== undefined
+    ? await sessionService.nextQuestion(code, current_position, req.user)
+    : await sessionService.changeStatus(code, status, req.user);
   res.status(200).json(toJson(session));
 }
 
