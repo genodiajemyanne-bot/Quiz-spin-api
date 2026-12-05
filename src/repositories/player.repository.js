@@ -11,4 +11,9 @@ function create(data) {
   return Player.create(data);
 }
 
-module.exports = { findSeat, findAllBySession, create };
+// Adds points with SQL "score = score + n", so two answers at once never lose points.
+function addScore(player, points, options = {}) {
+  return player.increment('score', { by: points, ...options });
+}
+
+module.exports = { findSeat, findAllBySession, create, addScore };
