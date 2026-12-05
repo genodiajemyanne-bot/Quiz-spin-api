@@ -16,6 +16,10 @@ if (missing.length > 0) {
   );
 }
 
+// Jest sets NODE_ENV to "test". The tests then use their own database,
+// named like yours plus "_test", so they never touch your real data.
+const nodeEnv = process.env.NODE_ENV || 'development';
+
 // Reads postgres://user:password@host:port/name into separate values.
 function fromUrl(address) {
   const url = new URL(address);
@@ -29,7 +33,7 @@ function fromUrl(address) {
 }
 
 module.exports = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: Number(process.env.PORT) || 3001,
   hubApiKey: process.env.HUB_API_KEY,
   db: usesDatabaseUrl
@@ -37,7 +41,7 @@ module.exports = {
     : {
         host: process.env.DB_HOST,
         port: Number(process.env.DB_PORT),
-        name: process.env.DB_NAME,
+        name: nodeEnv === 'test' ? `${process.env.DB_NAME}_test` : process.env.DB_NAME,
         user: process.env.DB_USER,
         password: process.env.DB_PASSWORD,
       },
