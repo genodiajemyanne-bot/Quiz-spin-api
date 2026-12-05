@@ -1,5 +1,5 @@
 // Database settings for BOTH the running API and sequelize-cli.
-// Values come from .env - nothing secret is written in this file.
+// Values come from .env (or DATABASE_URL on Render) - nothing secret is written in this file.
 const env = require('./env');
 
 const settings = {
@@ -15,6 +15,11 @@ const settings = {
   seederStorage: 'sequelize',
   pool: { max: 10, min: 0, idle: 10000 },
 };
+
+// An encrypted connection, only when DB_SSL=true.
+if (env.dbSsl) {
+  settings.dialectOptions = { ssl: { require: true, rejectUnauthorized: false } };
+}
 
 module.exports = {
   development: settings,

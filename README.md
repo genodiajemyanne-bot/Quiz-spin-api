@@ -52,6 +52,10 @@ npm run dev
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
 | JWT_SECRET | (64 random hex characters) | Secret that signs login tokens. Never commit this. |
 | JWT_EXPIRES_IN | 1h | How long a login token lasts |
+| DATABASE_URL | postgres://user:password@host:5432/name | One database address, used on Render instead of the DB_* keys. Leave it out on your own computer. |
+| DB_SSL | false | Set to true when the database needs an encrypted connection |
+| ADMIN_SCHOOL_ID | (your own) | Only on the deployed server: the school ID of the first admin account |
+| ADMIN_PASSWORD | (your own) | Only on the deployed server: that admin's password, at least 12 characters. Never commit this. |
 | CORS_ORIGINS | http://localhost:5173 | Websites allowed to call the API from a browser, separated by commas |
 
 ## Endpoints
