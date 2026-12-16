@@ -771,3 +771,694 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+  /question-sets:
+    get:
+      tags:
+        - Question sets
+      summary: List the current host's question sets
+      description: Requires a logged-in HOST account. Only question sets owned by the current host are returned.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - question_set_id
+              - title
+              - created_at
+            default: question_set_id
+        - name: order
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - name: q
+          in: query
+          required: false
+          description: Search word, up to 100 characters
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        "200":
+          description: The requested page of question sets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        title:
+                          type: string
+                        description:
+                          type: string
+                          nullable: true
+                        host_id:
+                          type: integer
+                        cover_path:
+                          type: string
+                          nullable: true
+                        created_at:
+                          type: string
+                          format: date-time
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+                      pages:
+                        type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+        - Question sets
+      summary: Create a question set
+      description: Requires a logged-in HOST account. The set is owned by the current host.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 100
+                description:
+                  type: string
+                  maxLength: 500
+                  nullable: true
+      responses:
+        "201":
+          description: The created question set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  title:
+                    type: string
+                  description:
+                    type: string
+                    nullable: true
+                  host_id:
+                    type: integer
+                  cover_path:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                    format: date-time
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /question-sets/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Positive question-set ID
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - Question sets
+      summary: Get a question set
+      description: Requires a logged-in HOST account and ownership of the question set. Set include=questions to include its questions.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: include
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - questions
+      responses:
+        "200":
+          description: The question set, optionally with its questions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  title:
+                    type: string
+                  description:
+                    type: string
+                    nullable: true
+                  host_id:
+                    type: integer
+                  cover_path:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                    format: date-time
+                  questions:
+                    type: array
+                    description: Present when include=questions
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        position:
+                          type: integer
+                        question_text:
+                          type: string
+                        choice_a:
+                          type: string
+                        choice_b:
+                          type: string
+                        choice_c:
+                          type: string
+                          nullable: true
+                        choice_d:
+                          type: string
+                          nullable: true
+                        correct_choice:
+                          type: string
+                        points:
+                          type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Question sets
+      summary: Update a question set
+      description: Requires a logged-in HOST account and ownership of the question set. Send at least one of title or description.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              anyOf:
+                - required:
+                    - title
+                - required:
+                    - description
+              properties:
+                title:
+                  type: string
+                  minLength: 3
+                  maxLength: 100
+                description:
+                  type: string
+                  maxLength: 500
+                  nullable: true
+      responses:
+        "200":
+          description: The updated question set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  title:
+                    type: string
+                  description:
+                    type: string
+                    nullable: true
+                  host_id:
+                    type: integer
+                  cover_path:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                    format: date-time
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Question sets
+      summary: Delete a question set
+      description: Requires a logged-in HOST account and ownership of the question set. Returns QUESTION_SET_IN_USE if the set is used by a game.
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: The question set was deleted; no response body
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /question-sets/{id}/cover:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Positive question-set ID
+        schema:
+          type: integer
+          minimum: 1
+    put:
+      tags:
+        - Question sets
+      summary: Upload or replace a question-set cover
+      description: Requires a logged-in HOST account and ownership of the question set. Send one multipart file in the cover field; accepted image types are PNG and JPEG, with a maximum size of 1 MB. A 400 may report INVALID_FILE_TYPE, COVER_REQUIRED, or INVALID_UPLOAD.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - cover
+              properties:
+                cover:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: The updated question set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  title:
+                    type: string
+                  description:
+                    type: string
+                    nullable: true
+                  host_id:
+                    type: integer
+                  cover_path:
+                    type: string
+                  created_at:
+                    type: string
+                    format: date-time
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          description: FILE_TOO_LARGE; the uploaded file exceeds 1 MB
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error:
+                  code: FILE_TOO_LARGE
+                  message: cover must be at most 1 MB
+  /question-sets/{id}/questions:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Positive question-set ID
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags:
+        - Question sets
+      summary: List questions in a question set
+      description: Requires a logged-in HOST account and ownership of the question set.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          description: The requested page of questions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        position:
+                          type: integer
+                        question_text:
+                          type: string
+                        choice_a:
+                          type: string
+                        choice_b:
+                          type: string
+                        choice_c:
+                          type: string
+                          nullable: true
+                        choice_d:
+                          type: string
+                          nullable: true
+                        correct_choice:
+                          type: string
+                        points:
+                          type: integer
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+                      pages:
+                        type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags:
+        - Question sets
+      summary: Add a question to a question set
+      description: Requires a logged-in HOST account and ownership of the question set. The choices and correct_choice must be consistent. A used question set returns QUESTION_SET_FROZEN.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question_text
+                - choice_a
+                - choice_b
+                - correct_choice
+              properties:
+                question_text:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                choice_a:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                choice_b:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                choice_c:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                choice_d:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                correct_choice:
+                  type: string
+                  description: A-D; surrounding whitespace is trimmed and the value is case-insensitive.
+                  enum:
+                    - A
+                    - B
+                    - C
+                    - D
+                    - a
+                    - b
+                    - c
+                    - d
+                points:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+      responses:
+        "201":
+          description: The created question, including its position in the set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  position:
+                    type: integer
+                  question_text:
+                    type: string
+                  choice_a:
+                    type: string
+                  choice_b:
+                    type: string
+                  choice_c:
+                    type: string
+                    nullable: true
+                  choice_d:
+                    type: string
+                    nullable: true
+                  correct_choice:
+                    type: string
+                  points:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /question-sets/{id}/questions/{questionId}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Positive question-set ID
+        schema:
+          type: integer
+          minimum: 1
+      - name: questionId
+        in: path
+        required: true
+        description: Positive question ID within the set
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      tags:
+        - Question sets
+      summary: Update a question in a question set
+      description: Requires a logged-in HOST account and ownership of the question set. Send at least one question_text, points, or choice field. To change choices, send choice_a, choice_b, and correct_choice together; correct_choice must identify a non-empty choice. A used set returns QUESTION_SET_FROZEN; an unknown question returns QUESTION_NOT_FOUND.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              anyOf:
+                - required:
+                    - question_text
+                - required:
+                    - points
+                - required:
+                    - choice_a
+                - required:
+                    - choice_b
+                - required:
+                    - choice_c
+                - required:
+                    - choice_d
+                - required:
+                    - correct_choice
+              properties:
+                question_text:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                choice_a:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                choice_b:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                choice_c:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                choice_d:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                correct_choice:
+                  type: string
+                  description: A-D; surrounding whitespace is trimmed and the value is case-insensitive.
+                  enum:
+                    - A
+                    - B
+                    - C
+                    - D
+                    - a
+                    - b
+                    - c
+                    - d
+                points:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+      responses:
+        "200":
+          description: The updated question, including its position in the set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  position:
+                    type: integer
+                  question_text:
+                    type: string
+                  choice_a:
+                    type: string
+                  choice_b:
+                    type: string
+                  choice_c:
+                    type: string
+                    nullable: true
+                  choice_d:
+                    type: string
+                    nullable: true
+                  correct_choice:
+                    type: string
+                  points:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags:
+        - Question sets
+      summary: Delete a question from a question set
+      description: Requires a logged-in HOST account and ownership of the question set. A used set returns QUESTION_SET_FROZEN; an unknown question returns QUESTION_NOT_FOUND.
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: The question was deleted; no response body
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
