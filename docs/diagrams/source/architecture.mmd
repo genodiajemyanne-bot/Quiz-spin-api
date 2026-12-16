@@ -1,0 +1,26 @@
+flowchart TD
+  Client[Client or Swagger UI]
+  Hub[Library Game Hub]
+
+  subgraph Render[Render free plan]
+    Express[Express app]
+    Middleware[Middleware]
+    Routes[Routes]
+    Validators[Validators]
+    Controllers[Controllers]
+    Services[Services]
+    Repositories[Repositories]
+    Models[Sequelize models]
+    PostgreSQL[PostgreSQL]
+  end
+
+  Client --> Express
+  Hub --> Express
+  Express --> Middleware
+  Middleware --> Routes
+  Routes --> Validators
+  Validators --> Controllers
+  Controllers --> Services
+  Services --> Repositories
+  Repositories --> Models
+  Models --> PostgreSQL

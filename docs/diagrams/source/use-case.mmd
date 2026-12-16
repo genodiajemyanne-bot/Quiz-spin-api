@@ -1,0 +1,37 @@
+flowchart LR
+  Player[Player]
+  Host[Host]
+  Admin[Admin]
+  Hub[Library Game Hub]
+
+  Register[Register as player]
+  Login[Log in]
+  Manage[Manage question sets and questions]
+  StartRun[Start and run a session]
+  Join[Join a session]
+  Answer[Answer a question]
+  Leaderboard[See leaderboard]
+  ChangeRoles[Change user roles]
+  Results[Read results]
+
+  Player --> Register
+  Player --> Login
+  Host --> Login
+  Admin --> Login
+
+  Host --> Manage
+  Host --> StartRun
+  Admin --> StartRun
+
+  Player --> Join
+  Host --> Join
+  Admin --> Join
+  Player --> Answer
+  Host --> Answer
+  Admin --> Answer
+
+  Player --> Leaderboard
+  Host --> Leaderboard
+  Admin --> Leaderboard
+  Admin --> ChangeRoles
+  Hub --> Results

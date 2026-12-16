@@ -1,0 +1,40 @@
+flowchart TD
+  Start([Start])
+  Create[Create session]
+  Waiting[Status waiting]
+  Join[Players join while waiting]
+  StartGame[Host starts session]
+  HasQuestions{Question set has questions}
+  EmptySet[Start rejected]
+  Active[Status active position one]
+  CurrentQuestion[Show current question]
+  PlayerReads[Player reads question]
+  Answer[Player submits answer]
+  HostAdvance[Host advances position]
+  ExactNext{Position is exactly one higher}
+  RejectMove[Reject skipped or earlier position]
+  InSet{Position is in question set}
+  RejectEnd[Reject position past final question]
+  Close[Host closes session]
+  Completed[Status completed]
+  Finish([End])
+
+  Start --> Create --> Waiting
+  Waiting --> Join --> StartGame
+  Waiting --> StartGame
+  Waiting --> Close
+  StartGame --> HasQuestions
+  HasQuestions -- No --> EmptySet --> Waiting
+  HasQuestions -- Yes --> Active
+  Active --> CurrentQuestion
+  CurrentQuestion --> PlayerReads
+  PlayerReads --> Answer
+  PlayerReads --> HostAdvance
+  Answer --> HostAdvance
+  HostAdvance --> ExactNext
+  ExactNext -- No --> RejectMove --> CurrentQuestion
+  ExactNext -- Yes --> InSet
+  InSet -- Yes --> CurrentQuestion
+  InSet -- No --> RejectEnd --> Close
+  Active --> Close
+  Close --> Completed --> Finish
