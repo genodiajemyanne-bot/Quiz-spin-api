@@ -49,7 +49,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: A unit test checks one rule with everything else faked, so it runs in a few milliseconds and when it fails you know exactly which rule broke. An HTTP test sends a real request through the whole app, so it proves the pieces work together but is slower and tells you less about where the break is. You need both. And never run tests against your real database, because a test that cleans up after itself will clean up your data too.
 - AI Tool Claude AI
 ## M5 · API documentation and deployment
-- Dates worked: (first date) to Dec 16, 2026 · Time spent: (about N hours)
+- Dates worked: (first date) to Dec 16, 2026 · Time spent: 3 hours
 - Goal: Document every endpoint in one OpenAPI file, show it as Swagger UI, and put the API on the internet so the Library Game Hub can reach it.
 - What I built: I mounted `docs.routes.js` so `GET /api/v1/openapi.json` and `GET /api/v1/docs/` work. In `src/docs/openapi.yaml` I documented all 26 operations in five groups (Hub Contract, Accounts, Question sets, Sessions, Gameplay), with request bodies, responses, error codes and which ones need a login. I turned on `docs.api.test.js`, which checks that the file is OpenAPI 3, has at least 15 operations, and that each has a summary and responses. I also added tests for question sets, questions, sessions and auth, so there are now 78 tests in 11 files. I deployed with a Render Blueprint (`render.yaml`): a free web service and a free PostgreSQL database in Singapore. The live API is https://quiz-spin-genodia.onrender.com/api/v1 and the docs are at /api/v1/docs/.
 - Evidence: https://github.com/genodiajemyanne-bot/Quiz-spin-api/pull/11 and https://github.com/genodiajemyanne-bot/Quiz-spin-api/pull/12 · 22d4a4f, 6895d2c, ce4f1de
@@ -61,5 +61,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - AI Tool: Claude AI and GitHub Copilot. Copilot drafted the OpenAPI paths and the extra tests, and I checked each one against my code before committing.
 
 ## M6 · The SE1 portfolio and the release
+- Dates worked: Dec 16 to Dec 17, 2026 · Time spent: 3 hours
+- Goal: Document the system as it was built, in a portfolio inside `docs/`, ready for the v1.0.0 release.
+- What I built: The technical specification, data dictionary, API reference, user guide and SE2 handoff, and six diagrams (use-case, class, sequence, activity, ERD and architecture) with their Mermaid sources. I added the `docs:dictionary` and `docs:api` scripts, updated `CHANGELOG.md` and linked the portfolio from the README.
+- Evidence: https://github.com/genodiajemyanne-bot/Quiz-spin-api/pull/14 · 603dd93, a2d57df
+- Problem I hit: [one real problem from this milestone]
+- How I solved it: [what you tried and what worked]
+- Decision I made and why: [one documentation decision of yours, and what it costs]
+- Changes to my design set: None to the tables or endpoints.
+- What I would explain to a classmate: [one idea in your own words, for example why documents should describe the system as built]
+- AI Tool: copilot and claude
 
 ## M7 · The Test Report
