@@ -22,11 +22,11 @@ tags:
   - name: Hub Contract
     description: The endpoints every game provides to the Library Game Hub
   - name: Accounts
-    description: Account registration, login, and user management
+    description: "Account registration, login, and user management"
   - name: Question sets
     description: Create and manage sets of quiz questions
   - name: Sessions
-    description: Create, join, and manage quiz sessions
+    description: "Create, join, and manage quiz sessions"
   - name: Gameplay
     description: Answer questions and view session results
 components:
@@ -43,7 +43,7 @@ components:
       description: The key the Library Game Hub sends
   responses:
     BadRequest:
-      description: The request is malformed (a field, the URL or the JSON itself)
+      description: "The request is malformed (a field, the URL or the JSON itself)"
       content:
         application/json:
           schema:
@@ -56,7 +56,7 @@ components:
                 - field: title
                   message: title must be 3 to 150 characters long
     Unauthorized:
-      description: No login, or the token is not valid
+      description: "No login, or the token is not valid"
       content:
         application/json:
           schema:
@@ -66,7 +66,7 @@ components:
               code: AUTH_REQUIRED
               message: "Log in first: send the header Authorization: Bearer <token>."
     Forbidden:
-      description: Logged in, but not allowed to do this
+      description: "Logged in, but not allowed to do this"
       content:
         application/json:
           schema:
@@ -82,7 +82,7 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
     Conflict:
-      description: Well formed and allowed, but it clashes with the current state
+      description: "Well formed and allowed, but it clashes with the current state"
       content:
         application/json:
           schema:
@@ -154,7 +154,7 @@ paths:
     get:
       tags:
         - Hub Contract
-      summary: Is the API up, and can it reach the database?
+      summary: "Is the API up, and can it reach the database?"
       responses:
         "200":
           description: Up
@@ -192,7 +192,7 @@ paths:
     get:
       tags:
         - Hub Contract
-      summary: Finished games, every player, and the podium (rule 7)
+      summary: "Finished games, every player, and the podium (rule 7)"
       security:
         - hubKey: []
       parameters:
@@ -204,8 +204,25 @@ paths:
             format: date-time
       responses:
         "200":
-          description: The finished games
-          oldest first: null
+          description: "The finished games, oldest first"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  game:
+                    type: string
+                    example: quiz-spin
+                  developer:
+                    type: string
+                    example: genodiajemyanne-bot
+                  generated_at:
+                    type: string
+                    format: date-time
+                  results:
+                    type: array
+                    items:
+                      type: object
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -265,7 +282,7 @@ paths:
     post:
       tags:
         - Accounts
-      summary: School ID and password in, a token out
+      summary: "School ID and password in, a token out"
       requestBody:
         required: true
         content:
@@ -300,8 +317,11 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          description: INVALID_CREDENTIALS
-          the same answer for an unknown school ID and a wrong password: null
+          description: "INVALID_CREDENTIALS: the same answer for an unknown school ID and a wrong password"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /auth/me:
     get:
       tags:
@@ -343,7 +363,7 @@ paths:
                   minimum: 1
       responses:
         "201":
-          description: The created session, including its generated six-digit join code
+          description: "The created session, including its generated six-digit join code"
           content:
             application/json:
               schema:
@@ -426,7 +446,7 @@ paths:
       tags:
         - Sessions
       summary: Change a session status or advance its question
-      description: Requires the owning HOST or an ADMIN. Send exactly one of status (active or completed) or current_position. Conflict codes include INVALID_STATUS_CHANGE, NO_QUESTIONS, GAME_NOT_ACTIVE, NOT_NEXT_QUESTION, and NO_MORE_QUESTIONS.
+      description: "Requires the owning HOST or an ADMIN. Send exactly one of status (active or completed) or current_position. Conflict codes include INVALID_STATUS_CHANGE, NO_QUESTIONS, GAME_NOT_ACTIVE, NOT_NEXT_QUESTION, and NO_MORE_QUESTIONS."
       security:
         - bearerAuth: []
       requestBody:
@@ -608,7 +628,7 @@ paths:
       tags:
         - Gameplay
       summary: Get the current question without its correct answer
-      description: Requires a logged-in host, admin, or player with a seat in the session.
+      description: "Requires a logged-in host, admin, or player with a seat in the session."
       security:
         - bearerAuth: []
       responses:
@@ -661,7 +681,7 @@ paths:
       tags:
         - Gameplay
       summary: Submit an answer to the current question
-      description: Requires a logged-in player with a seat in the session. Conflict codes include GAME_NOT_ACTIVE, NOT_CURRENT_QUESTION, and ALREADY_ANSWERED.
+      description: "Requires a logged-in player with a seat in the session. Conflict codes include GAME_NOT_ACTIVE, NOT_CURRENT_QUESTION, and ALREADY_ANSWERED."
       security:
         - bearerAuth: []
       requestBody:
@@ -679,7 +699,7 @@ paths:
                   minimum: 1
                 choice:
                   type: string
-                  description: A-D, case-insensitive; surrounding whitespace is trimmed.
+                  description: "A-D, case-insensitive; surrounding whitespace is trimmed."
                   enum:
                     - A
                     - B
@@ -817,7 +837,7 @@ paths:
         - name: q
           in: query
           required: false
-          description: Search word, up to 100 characters
+          description: "Search word, up to 100 characters"
           schema:
             type: string
             maxLength: 100
@@ -945,7 +965,7 @@ paths:
               - questions
       responses:
         "200":
-          description: The question set, optionally with its questions
+          description: "The question set, optionally with its questions"
           content:
             application/json:
               schema:
@@ -1091,7 +1111,7 @@ paths:
       tags:
         - Question sets
       summary: Upload or replace a question-set cover
-      description: Requires a logged-in HOST account and ownership of the question set. Send one multipart file in the cover field; accepted image types are PNG and JPEG, with a maximum size of 1 MB. A 400 may report INVALID_FILE_TYPE, COVER_REQUIRED, or INVALID_UPLOAD.
+      description: "Requires a logged-in HOST account and ownership of the question set. Send one multipart file in the cover field; accepted image types are PNG and JPEG, with a maximum size of 1 MB. A 400 may report INVALID_FILE_TYPE, COVER_REQUIRED, or INVALID_UPLOAD."
       security:
         - bearerAuth: []
       requestBody:
@@ -1287,7 +1307,7 @@ paths:
                   maximum: 1000
       responses:
         "201":
-          description: The created question, including its position in the set
+          description: "The created question, including its position in the set"
           content:
             application/json:
               schema:
@@ -1343,7 +1363,7 @@ paths:
       tags:
         - Question sets
       summary: Update a question in a question set
-      description: Requires a logged-in HOST account and ownership of the question set. Send at least one question_text, points, or choice field. To change choices, send choice_a, choice_b, and correct_choice together; correct_choice must identify a non-empty choice. A used set returns QUESTION_SET_FROZEN; an unknown question returns QUESTION_NOT_FOUND.
+      description: "Requires a logged-in HOST account and ownership of the question set. Send at least one question_text, points, or choice field. To change choices, send choice_a, choice_b, and correct_choice together; correct_choice must identify a non-empty choice. A used set returns QUESTION_SET_FROZEN; an unknown question returns QUESTION_NOT_FOUND."
       security:
         - bearerAuth: []
       requestBody:
@@ -1406,7 +1426,7 @@ paths:
                   maximum: 1000
       responses:
         "200":
-          description: The updated question, including its position in the set
+          description: "The updated question, including its position in the set"
           content:
             application/json:
               schema:
