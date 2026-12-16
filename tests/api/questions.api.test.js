@@ -41,17 +41,9 @@ test('a host creates a question', async () => {
   expect(res.body.id).toBeDefined();
 });
 
-test('rejects a question with two correct choices', async () => {
+test('rejects a correct_choice with more than one letter', async () => {
   const levelId = await createLevel();
-  const payload = {
-    ...questionPayload('two-correct'),
-    choices: [
-      { text: 'Choice A', is_correct: true },
-      { text: 'Choice B', is_correct: true },
-      { text: 'Choice C', is_correct: false },
-      { text: 'Choice D', is_correct: false },
-    ],
-  };
+  const payload = { ...questionPayload('multi-correct'), correct_choice: 'AB' };
   const res = await request(app).post(`/api/v1/question-sets/${levelId}/questions`)
     .set('Authorization', host)
     .send(payload);
