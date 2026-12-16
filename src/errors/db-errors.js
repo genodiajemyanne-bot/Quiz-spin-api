@@ -6,6 +6,9 @@ function constraintOf(error) {
   if (error instanceof UniqueConstraintError || error instanceof ForeignKeyConstraintError) {
     return (error.parent && error.parent.constraint) || error.index || 'unknown';
   }
+  if (error && error.parent && error.parent.code === '23001' && error.parent.constraint) {
+    return error.parent.constraint;
+  }
   return null;
 }
 
