@@ -1,0 +1,72 @@
+erDiagram
+  users {
+    int user_id PK
+    string school_id
+    string full_name
+    string email
+    string password_hash
+    string role
+    timestamp created_at
+  }
+
+  question_sets {
+    int question_set_id PK
+    int host_id FK
+    string title
+    text description
+    timestamp created_at
+    string cover_path
+  }
+
+  questions {
+    int question_id PK
+    int question_set_id FK
+    text question_text
+    string choice_a
+    string choice_b
+    string choice_c
+    string choice_d
+    string correct_choice
+    int points
+    timestamp createdAt
+    timestamp updatedAt
+  }
+
+  game_sessions {
+    int session_id PK
+    int question_set_id FK
+    string join_code
+    string status
+    timestamp created_at
+    timestamp started_at
+    timestamp ended_at
+    int current_position
+    timestamp question_started_at
+  }
+
+  players {
+    int player_id PK
+    int session_id FK
+    int user_id FK
+    string nickname
+    int score
+    timestamp joined_at
+  }
+
+  answers {
+    int answer_id PK
+    int player_id FK
+    int question_id FK
+    string submitted_choice
+    boolean is_correct
+    int points_awarded
+    timestamp answered_at
+  }
+
+  users ||--o{ question_sets : owns
+  question_sets ||--o{ questions : contains
+  question_sets ||--o{ game_sessions : starts
+  game_sessions ||--o{ players : seats
+  users ||--o{ players : joins
+  players ||--o{ answers : submits
+  questions ||--o{ answers : receives

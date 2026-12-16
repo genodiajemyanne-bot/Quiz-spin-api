@@ -1,0 +1,77 @@
+%% Flow for POST /sessions/{code}/answers
+sequenceDiagram
+  participant Client
+  participant App as Express app
+  participant Auth as Current user middleware
+  participant UserRepo as User repository
+  participant Route as Session route
+  participant Guard as Login guard
+  participant Validator
+  participant Controller as Play controller
+  participant Service as Play service
+  participant SessionRepo as Session repository
+  participant PlayerRepo as Player repository
+  participant QuestionRepo as Question repository
+  participant AnswerRepo as Answer repository
+  participant PostgreSQL
+  participant ErrorHandler as Error handler
+
+  Client->>App: Submit answer request
+  App->>Auth: Resolve bearer token
+  Auth->>UserRepo: Find account by token subject
+  UserRepo->>PostgreSQL: Read account
+  PostgreSQL-->>UserRepo: Account
+  UserRepo-->>Auth: Account
+  Auth-->>App: Set current user
+  App->>Route: Match session answer route
+  Route->>Guard: Require logged in account
+  Guard-->>Route: Account allowed
+  Route->>Validator: Check code question and choice
+  Validator-->>Route: Valid input
+  Route->>Controller: Call answer handler
+  Controller->>Service: Submit answer
+  Service->>SessionRepo: Find session by code
+  SessionRepo->>PostgreSQL: Read session
+  PostgreSQL-->>SessionRepo: Session
+  SessionRepo-->>Service: Session
+  Service->>PlayerRepo: Find player seat
+  PlayerRepo->>PostgreSQL: Read seat
+  PostgreSQL-->>PlayerRepo: Seat
+  PlayerRepo-->>Service: Seat
+  Service->>QuestionRepo: Find current question
+  QuestionRepo->>PostgreSQL: Read question at position
+  PostgreSQL-->>QuestionRepo: Current question
+  QuestionRepo-->>Service: Current question
+
+  alt Question id is not current
+    Service-->>ErrorHandler: NOT_CURRENT_QUESTION
+    ErrorHandler-->>Client: 409 error response
+  else Question id is current
+    Service->>Service: Measure time and calculate score
+    Service->>PostgreSQL: Begin transaction
+    Service->>AnswerRepo: Save answer
+    AnswerRepo->>PostgreSQL: Insert answer
+    alt Answer already exists
+      PostgreSQL-->>AnswerRepo: Unique constraint violation
+      AnswerRepo-->>Service: Database error
+      PostgreSQL-->>Service: Roll back transaction
+      Service-->>ErrorHandler: Constraint error
+      ErrorHandler-->>Client: 409 ALREADY_ANSWERED
+    else First answer
+      PostgreSQL-->>AnswerRepo: Answer saved
+      AnswerRepo-->>Service: Answer saved
+      opt Points are positive
+        Service->>PlayerRepo: Add score
+        PlayerRepo->>PostgreSQL: Update player score
+        PostgreSQL-->>PlayerRepo: Score updated
+        PlayerRepo-->>Service: Score updated
+      end
+      Service->>PlayerRepo: Reload player score
+      PlayerRepo->>PostgreSQL: Read updated seat
+      PostgreSQL-->>PlayerRepo: Updated seat
+      PlayerRepo-->>Service: Updated seat
+      Service->>PostgreSQL: Commit transaction
+      Service-->>Controller: Answer result
+      Controller-->>Client: 201 answer response
+    end
+  end

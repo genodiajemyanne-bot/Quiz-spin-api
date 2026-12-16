@@ -64,9 +64,10 @@ Base URL: `http://localhost:3001/api/v1`
 
 ## Live API
 
-- API: https://quiz-spin-genodia.onrender.com/api/v1
+- Live API: https://quiz-spin-genodia.onrender.com/api/v1
 - Documentation (Swagger UI): https://quiz-spin-genodia.onrender.com/api/v1/docs/
 - OpenAPI file: https://quiz-spin-genodia.onrender.com/api/v1/openapi.json
+- SE1 portfolio: [technical specification](docs/technical-spec.md), [data dictionary](docs/data-dictionary.md), [API reference](docs/api-reference.md), [user guide](docs/user-guide.md), [SE2 handoff](docs/se2-handoff.md), and [diagrams](docs/diagrams/)
 
 It runs on Render's free plan, so the first request after 15 minutes without traffic can take about a minute. The free database expires on about January 15, 2027, and cover pictures are lost whenever the service restarts, because the free plan has no persistent disk.
 
