@@ -192,7 +192,7 @@ To see how much of the code the tests run:
 npm run test:coverage
 ```
 
-There are 51 tests in 6 files. The unit tests (`tests/unit/`) check the scoring rule and the game rules in `session.service` with fake repositories (`jest.mock`), so they need no database. The HTTP tests (`tests/api/`) use supertest to send real requests through the whole app to the test database: accounts and tokens, question sets, a whole game from joining to the leaderboard, and the Hub contract. The tests cover about 82% of the lines in `src`.
+There are 78 tests in 11 files.. The unit tests (`tests/unit/`) check the scoring rule and the game rules in `session.service` with fake repositories (`jest.mock`), so they need no database. The HTTP tests (`tests/api/`) use supertest to send real requests through the whole app to the test database: accounts and tokens, question sets, a whole game from joining to the leaderboard, and the Hub contract. The tests cover about 82% of the lines in `src`.
 
 ## What "completed" means in my game
 
