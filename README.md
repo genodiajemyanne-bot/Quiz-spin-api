@@ -62,6 +62,14 @@ npm run dev
 
 Base URL: `http://localhost:3001/api/v1`
 
+## Live API
+
+- API: https://quiz-spin-genodia.onrender.com/api/v1
+- Documentation (Swagger UI): https://quiz-spin-genodia.onrender.com/api/v1/docs/
+- OpenAPI file: https://quiz-spin-genodia.onrender.com/api/v1/openapi.json
+
+It runs on Render's free plan, so the first request after 15 minutes without traffic can take about a minute. The free database expires on about January 15, 2027, and cover pictures are lost whenever the service restarts, because the free plan has no persistent disk.
+
 ### Hub Contract v1.2
 
 | Method | Path | Purpose | Success |
