@@ -83,3 +83,4 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Changes to my design set: No table or endpoint changes.
 - What I would explain to a classmate: A test report should show the commands and results, but it should also explain what was tested and what was not. Passing 78 Jest tests and 151 Newman assertions gives strong evidence for the core API, while missing screenshots or secret-dependent checks should stay clearly identified.
 - AI Tool: GitHub Copilot assisted with organizing and drafting the report. I reviewed each result against the test files and running API before including it.
+-Next
