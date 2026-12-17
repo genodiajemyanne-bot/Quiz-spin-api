@@ -73,3 +73,13 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - AI Tool: copilot and claude
 
 ## M7 · The Test Report
+- Dates worked: Dec 17, 2026 · Time spent: about 3 hours
+- Goal: Record the final testing evidence for the API and separate passing results from checks that could not be captured because of missing local setup or live secrets.
+- What I built: A test report in `test-report.md` that records the test scope, environments, manual Postman cases, the 98-request Newman collection, Jest unit and HTTP tests, coverage, Swagger checks, deployment smoke tests, security checks, the GitHub Actions check, defects found and the final test summary.
+- Evidence: Test report commit `02e23fb`; local Newman run with 98 requests and 151 assertions, plus 11 Jest suites with 78 passing tests.
+- Problem I hit: Some checks looked failed in Postman when the cover-upload files were not loaded by the collection runner, and the full testing report also showed that not every live or browser check could be captured in this session.
+- How I solved it: I checked the collection paths and confirmed the fixtures are in `postman/fixtures/`. I set the Postman working directory to the project folder so the runner can find `cover.png`, `not-a-picture.txt` and `too-big.png`. I also kept live secrets and credential-dependent results out of the report and clearly marked checks that were not captured instead of pretending they passed.
+- Decision I made and why: I recorded both automated test results and the limits of the evidence. This makes the report honest, but it means some planned checks remain marked as unverified until screenshots or live evidence are available.
+- Changes to my design set: No table or endpoint changes.
+- What I would explain to a classmate: A test report should show the commands and results, but it should also explain what was tested and what was not. Passing 78 Jest tests and 151 Newman assertions gives strong evidence for the core API, while missing screenshots or secret-dependent checks should stay clearly identified.
+- AI Tool: GitHub Copilot assisted with organizing and drafting the report. I reviewed each result against the test files and running API before including it.
